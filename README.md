@@ -1,111 +1,58 @@
-# [Project Title]
+# Spice Recognizer
 
 > Fundamentals Pipeline assignment — Technology-Driven Design, University of Antwerp
 
+Point your phone at a whole spice and find out what it is.
+
 ## 1. Component / Challenge Chosen
-<!-- Describe the fundamentals challenge or component this pipeline addresses. What problem does it solve, and why did you pick it? -->
 
-## 2. Model Type: Teachable Machine or Roboflow
-<!-- Delete the option you did not use. -->
+Students who are just starting to cook often end up with whole spices they cannot name: a gift, a leftover from a roommate, or a jar without a label. This tool helps them identify a spice at the moment they need it, in their own kitchen, with only their phone.
 
-- [ ] Teachable Machine
-- [ ] Roboflow
+The model recognises six whole spices: cumin, star anise, sumak berries, green cardamom, cloves and green Sichuan pepper. A seventh class, "nothing", covers an empty background, so the model is not forced to name a spice when there is none.
+
+The main difficulty is that some spices look alike. Whole sumak berries and green Sichuan pepper are both small and round, which makes them the hardest pair to tell apart.
+
+## 2. Model Type
+
+- [x] Teachable Machine (image classification)
 
 ## 3. Model Files / API Details
-<!--
-Teachable Machine: export via "Export Model > Download my model" (TensorFlow.js
-tab) and commit the three files (model.json, weights.bin, metadata.json) into
-a /model folder in this repo — see the worksheet for exact steps. Point
-MODEL_URL in script.js at "./model/". Keeping your own copy means your
-interface doesn't depend on Google's hosting staying up.
-Roboflow: do NOT commit your API key. Describe how the key is supplied
-(e.g. prompted client-side, or via config.js, which is gitignored) and link
-the Roboflow project/version used.
--->
 
-- Model files location: `/model` (Teachable Machine) or API details (Roboflow):
-- API key handling (Roboflow only):
+- Model files location: `/model` (`model.json`, `metadata.json`, `weights.bin`)
+- Class labels (in Dutch): `komijn`, `steranijs`, `sumak`, `kardemom`, `niets`, `kruidnagel`, `sichuan`
+- Input size: 224 × 224 pixels
+- The model runs in the browser. Camera images are not uploaded.
+
+**Training data:** [TODO: number of images per class, backgrounds, cameras used, and which share comes from the internet]
 
 ## 4. Known Limitations
-<!-- Be honest — this is graded as documentation quality, not as a penalty. E.g. lighting sensitivity, class confusion, latency, mobile camera issues, etc. -->
 
--
--
--
+- Sumak berries and green Sichuan pepper look alike and may be confused.
+- The model only knows these six spices. Any other spice will still be matched to one of the seven classes.
+- It is trained on whole spices, not on ground spices.
+- Results may vary with lighting, background and phone camera.
+- [TODO: add what you noticed in your own tests]
 
 ## 5. Screenshot / GIF
-<!-- Add an image or GIF of the app running and reference it here. -->
 
-![demo](./demo.gif)
+[TODO: add a screenshot or GIF of the app]
 
 ## 6. Live Demo (GitHub Pages)
 
-**Live link:** https://<username>.github.io/<repo-name>/
+**Live link:** https://mm3489.github.io/spice-recognizer/
+
+Open the link on a phone in Safari or Chrome, tap Start and allow camera access.
 
 ## 7. Feedback & Iteration
-<!--
-This is the core of the exercise: the interface exists so you can put your
-model in front of someone and see if it actually works for them.
-- Who did you show the working interface to, and what were you trying to find out (your hypothesis)?
-- What did they do / say that surprised you?
-- What did you change in the model, the interface, or your framing of the challenge as a result?
-- Link or reference the commits where that change happened.
--->
 
-**Who I tested with:**
-**What I was checking (hypothesis):**
-**What I learned:**
-**What I changed as a result:**
+- **Who I tested with:** [TODO, no names]
+- **What I was checking (hypothesis):** [TODO]
+- **What I learned:** [TODO]
+- **What I changed as a result:** [TODO, link the commits]
 
-## 8. Development Notes (optional)
-<!-- If you vibe-coded this with an LLM (e.g. Claude Code), briefly note what worked, what it got wrong, and how you fixed it. -->
+## 8. Development Notes
 
-## 9. Add yourself to the class gallery
+The code was written with help from an LLM (Claude). I copied, tested and corrected it myself.
 
-Once this repo is live, submit a pull request to the class gallery repo
-adding your entry — see its `CONTRIBUTING.md` for the (browser-only,
-no local git needed) steps. This is how the instructor and the rest of
-the class find your project.
-
-## Repository Structure
-
-```
-├── index.html
-├── style.css
-├── script.js
-├── images/              # one subfolder per class — see note below
-│   ├── part-7/
-│   ├── part-2/
-│   └── ...
-├── demo.gif             # screenshot or short screen recording
-└── README.md
-```
-
-**Storing and reloading your dataset:** at 224×224 (Teachable Machine's
-working resolution), a typical photo compresses to roughly 15–30 KB, so
-even a full set — 500 images × several classes — comes to well under
-100 MB, comfortably inside GitHub's limits. Commit the real thing, one
-subfolder per class (`images/part-7/`, `images/part-2/`, ...), not a
-token sample.
-
-This is for *reloading*, not browsing — Teachable Machine sessions
-don't persist once you close the tab, so this folder is how you get
-your curated classes back into TM later to retrain:
-
-1. On the repo's GitHub page, **Code → Download ZIP** (downloads
-   everything at once — GitHub has no way to grab a single subfolder,
-   but the whole repo is small enough that this doesn't matter).
-2. Unzip locally.
-3. In Teachable Machine, per class: click **Upload**, then select all
-   files in that class's subfolder at once (multi-select or drag the
-   whole folder's contents in) — not one at a time.
-
-If you'll be reloading repeatedly (adding images over the semester,
-retraining more than once), clone the repo instead of re-downloading
-each time — **GitHub Desktop → Clone repository**, no command line
-needed. Add new photos to the right subfolder, commit, and the same
-local folder is always current for the next TM upload.
-
-If a single class folder grows past ~1,000 files, GitHub's own folder
-view in the browser gets sluggish (not a size limit, just a UI one) —
-worth knowing, not worth avoiding.
+- Changed the camera setting so phones use the rear camera instead of the selfie camera.
+- [TODO: what worked, what went wrong and how you fixed it]
