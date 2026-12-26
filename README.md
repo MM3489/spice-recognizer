@@ -23,7 +23,17 @@ The main difficulty is that some spices look alike. Whole sumak berries and gree
 - Input size: 224 × 224 pixels
 - The model runs in the browser. Camera images are not uploaded.
 
-**Training data:** [TODO: number of images per class, backgrounds, cameras used, and which share comes from the internet]
+**Training data:** **Training data:** about 336 own photos per class, taken with two cameras (a smartphone and a Panasonic LX3 compact camera):
+
+| Setting | Photos per class |
+|---|---|
+| White background, LED light dome with changing light angles | 124 (62 per camera) |
+| Black background, in a pile | 30 (15 per camera) |
+| Black background, individual pieces | 12 |
+| In a hand | 70 (35 left, 35 right) |
+| Kitchen context | 100 |
+
+Two cameras, different backgrounds and changing light help the model learn the spice itself instead of one specific photo setup.
 
 ## 4. Known Limitations
 
