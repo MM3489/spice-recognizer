@@ -75,6 +75,9 @@ header a { color: var(--grey); }
 [data-lens="open"] #view { clip-path: circle(50%); scale: 1; transition: clip-path 1s var(--in), scale 1.4s var(--out); }
 
 #dial { width: calc(var(--size) * 1.5); aspect-ratio: 1; pointer-events: none; }
+/* Small 3D spices around the lens, see swarm.js */
+#spot { touch-action: pan-y; }  /* a finger can play with the spices, and still scroll up and down */
+#swarm { position: absolute; left: 50%; top: 50%; width: calc(var(--size) * 2.4); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
 #webcam { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* The real spice on the start screen. It sinks into the lens when the camera starts */

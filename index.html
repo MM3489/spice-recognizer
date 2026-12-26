@@ -9,7 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
-  <link rel="stylesheet" href="style.css" />
+  <!-- Changed a file? Raise the number after ?v= so browsers do not use their old copy -->
+  <link rel="stylesheet" href="style.css?v=5" />
+  <!-- Tells the browser where the 3D library "three" lives. swarm.js uses it -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.min.js" } }
+  </script>
   <!-- "defer": the page is there first, these big libraries follow. Fixed versions, so an update cannot break the page -->
   <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
@@ -25,6 +30,7 @@
   <main id="stage" data-mode="idle" data-lens="off" data-band="shut">
     <div id="spot">
       <div id="band"></div>
+      <canvas id="swarm" aria-hidden="true"></canvas>
       <canvas id="dial" aria-hidden="true"></canvas>
       <div id="lens"><canvas id="view" width="720" height="720"></canvas></div>
       <button id="spice" aria-label="Show an example answer"><img alt="" /></button>
@@ -52,8 +58,8 @@
 
   <input id="photo-input" type="file" accept="image/*" hidden />
 
-  <script src="spices.js"></script>
-  <script src="dial.js"></script>
-  <script src="script.js"></script>
+  <script src="spices.js?v=5"></script>
+  <script src="dial.js?v=5"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

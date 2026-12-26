@@ -43,9 +43,23 @@ function setStage(mode, text, lens, spices = []) {
   }
   Object.assign(stage.dataset, { mode, lens, band: first ? "open" : "shut" });
   dial.show(mode === "wait" || mode === "scan" ? mode : "off");
+  float(mode === "idle" ? labels : spices);
   $("spice").disabled = lens !== "off";
   live.innerHTML = "";
   setTitle(text);
+}
+
+// The small 3D spices around the lens come later, when the page already works
+let swarm = null, floating = [];
+function float(spices) {
+  floating = spices;
+  if (swarm) swarm.show(spices);
+}
+function loadSwarm() {
+  import("./swarm.js?v=5").then(({ createSwarm }) => {
+    swarm = createSwarm($("swarm"));
+    swarm.show(floating);
+  }).catch(error => console.warn("No floating spices:", error)); // no 3D on this device: the rest still works
 }
 
 function setTitle(text) {
@@ -387,4 +401,4 @@ $("spice").firstChild.decode().finally(() => $("spice").classList.add("ready"));
 showDishes();
 stage.offsetWidth; // draws the closed band first, so it can open now
 showWelcome();
-loadModel().catch(() => { /* the page tries again when you start the camera */ });
+loadModel().catch(() => { /* the page tries again when you start the camera */ }).finally(loadSwarm);
