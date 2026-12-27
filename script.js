@@ -186,7 +186,7 @@ function percent(label) {
   return p > 99 ? "More than 99%" : Math.round(p) + "%"; // a model is never 100% sure
 }
 
-const photo = label => `spices/${label}.webp?v=9`;
+const photo = label => `spices/${label}.webp?v=10`;
 const disc = label => `<span class="disc" style="--color:${SPICES[label].color}"><img src="${photo(label)}" alt=""></span>`;
 
 // Spices from most to least likely, without "niets"
