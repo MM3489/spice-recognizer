@@ -23,7 +23,7 @@ The main difficulty is that some spices look alike. Whole sumak berries and gree
 - Input size: 224 × 224 pixels
 - The model runs in the browser. Camera images are not uploaded.
 
-**Training data:** **Training data:** about 336 own photos per class, taken with two cameras (a smartphone and a Panasonic LX3 compact camera):
+**Training data:** about 336 own photos per class, taken with two cameras (a smartphone and a Panasonic LX3 compact camera):
 
 | Setting | Photos per class |
 |---|---|
@@ -37,15 +37,14 @@ Two cameras, different backgrounds and changing light help the model learn the s
 
 ## 4. Known Limitations
 
-- Sumak berries and green Sichuan pepper look alike and may be confused.
-- The model only knows these six spices. Any other spice will still be matched to one of the seven classes.
-- It is trained on whole spices, not on ground spices.
-- Results may vary with lighting, background and phone camera.
-- [TODO: add what you noticed in your own tests]
+- In my own check with 16 photos, an earlier version of the model named 15 correctly. For the other one it hesitated between star anise and cloves, with the right answer among them.
 
 ## 5. Screenshot / GIF
 
-[TODO: add a screenshot or GIF of the app]
+<img width="300" alt="image" src="https://github.com/user-attachments/assets/42fcad5f-3079-4530-a687-ca3ebe62ef9d" />
+<img width="300" alt="image" src="https://github.com/user-attachments/assets/91031b8f-b5c7-4de6-b7a2-7f952ae4846a" />
+
+
 
 ## 6. Live Demo (GitHub Pages)
 
@@ -55,14 +54,20 @@ Open the link on a phone in Safari or Chrome, tap Start and allow camera access.
 
 ## 7. Feedback & Iteration
 
-- **Who I tested with:** [TODO, no names]
-- **What I was checking (hypothesis):** [TODO]
-- **What I learned:** [TODO]
-- **What I changed as a result:** [TODO, link the commits]
+- **Who I tested with:** Myself, a fellow student and a family member, each on their own phone.
+- **What I was checking (hypothesis):** Whether the model still recognises the spices outside my own photo setup: on different backgrounds, in different lighting, on different phones, and with spices from different households. I also checked whether the scanner takes enough time before it names a spice.
+- **What I learned:** Different backgrounds worked well from the start. Cardamom, Sichuan pepper, cloves and star anise were sometimes mixed up. The scanner also gave an answer too quickly.
+- **What I changed as a result:** I added about 120 extra photos per class and retrained the model, which solved the mix-ups in my tests. The model now also has to be at least 80% sure for 3 seconds instead of 1.2. If it still doubts after 7 seconds (was 3.5), the user chooses between the likely spices ([commit](https://github.com/MM3489/spice-recognizer/commit/4997747e5c18c3d9936e209428799639dcfca11f)).
 
 ## 8. Development Notes
 
-The code was written with help from an LLM (Claude). I copied, tested and corrected it myself.
+**How it was made:** The code was written by an LLM (Claude), which also tested it in a desktop browser. I set the challenge, collected the photos, trained the model, directed the design, uploaded the files and tested the page on several phones.
 
-- Changed the camera setting so phones use the rear camera instead of the selfie camera.
+**Choices and changes along the way:**
+
 - I started with ten spices in mind, but reduced this to six to keep the dataset feasible. Black pepper was dropped because most people already recognise it.
+- I retrained the model and replaced it on this page several times.
+- Phones now use the rear camera instead of the selfie camera.
+- An early design with large 3D models felt too busy. I asked for a calmer page with more empty space.
+- If the model keeps doubting, the page does not guess. It shows the likely spices and lets the user choose.
+
