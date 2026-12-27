@@ -64,7 +64,7 @@ function colourBand(spices) {
   } else if (!first) {
     if (single) paintAtOnce(single, single, "100%"); // the closed lens gets the same colour
   } else if (first !== single) {
-    if (stage.dataset.mode === "doubt") paint(...onBand, first === onBand[0] ? "100%" : "0%");
+    if (stage.dataset.mode === "doubt" && onBand.includes(first)) paint(...onBand, first === onBand[0] ? "100%" : "0%");
     else if (single && stage.dataset.band === "open") {
       paintAtOnce(single, first, "100%");
       paint(single, first, "0%");
@@ -186,7 +186,7 @@ function percent(label) {
   return p > 99 ? "More than 99%" : Math.round(p) + "%"; // a model is never 100% sure
 }
 
-const photo = label => `spices/${label}.webp?v=7`;
+const photo = label => `spices/${label}.webp?v=9`;
 const disc = label => `<span class="disc" style="--color:${SPICES[label].color}"><img src="${photo(label)}" alt=""></span>`;
 
 // Spices from most to least likely, without "niets"
