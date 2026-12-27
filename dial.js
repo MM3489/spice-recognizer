@@ -36,7 +36,7 @@ function createDial(canvas, lens) {
     last = now;
     time += dt;
 
-    const dpr = Math.min(devicePixelRatio, 3) * 1.35, side = Math.round(canvas.clientWidth * dpr);
+    const dpr = Math.min(devicePixelRatio, 3) * 1.7, side = Math.round(canvas.clientWidth * dpr);
     if (canvas.width !== side) canvas.width = canvas.height = side;
     const radius = lens.offsetWidth / 2 * dpr;
     pen.clearRect(0, 0, side, side);

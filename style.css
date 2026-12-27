@@ -14,10 +14,11 @@ body {
   margin: 0;
   background: #fff;
   color: var(--black);
-  font: 400 1.0625rem/1.5 "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  font: 400 1.0625rem/1.5 "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 h1, h2, h3, p, dl, dd { margin: 0; text-wrap: pretty; }
-h1, h2 { font-weight: 600; font-size: clamp(2.3rem, 9.5vw, 2.9rem); line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
+h1, h2 { font-weight: 600; font-size: clamp(2.3rem, 9.5vw, 2.9rem); line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
 
 button, a { color: inherit; font: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
@@ -33,8 +34,10 @@ header a { color: var(--grey); }
 
 /* ---------- The stage: picture on top, words below ---------- */
 #stage {
-  --size: min(42vw, 25svh, 13rem);           /* of the lens. Everything else follows */
+  --size: min(42vw, 25svh, 16rem);           /* of the lens. Everything else follows */
   --bar: calc(var(--size) * 0.78);           /* how thick the band is */
+  --zoom: 1.7;                               /* how much the lens grows while you scan */
+  --drop: calc(var(--size) * 0.22);          /* and how far it moves down */
   min-height: 100svh;
   padding-top: 3.25rem;
   display: grid;
@@ -43,7 +46,7 @@ header a { color: var(--grey); }
 }
 #spot {
   position: relative;
-  height: clamp(16rem, 41svh, 26rem);
+  height: clamp(14.5rem, 41svh, 26rem);
   display: grid;
   place-items: center;
 }
@@ -65,18 +68,20 @@ header a { color: var(--grey); }
 
 /* The lens: a flat disc in the colour of the band. The image opens in it from the middle, like a pupil */
 #lens { position: relative; width: var(--size); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--a); }
-#lens, #dial { transition: scale 0.8s var(--out); }
-[data-lens="off"] #lens { scale: 0.78; background: transparent; transition: scale 0.5s var(--in); }
+#lens, #dial, #words { transition: scale 0.8s var(--out), translate 0.8s var(--out); }
+[data-lens="off"] #lens { scale: 0.78; background: transparent; transition: scale 0.5s var(--in), translate 0.5s var(--in); }
 [data-mode="wait"] #lens { transition-delay: 0.42s; }     /* first the band rolls up */
-[data-lens="open"] #lens { background: transparent; transition: scale 0.8s var(--out), background 0s 1s; }
-[data-mode="scan"] :is(#lens, #dial) { scale: 1.35; transition: scale 1s var(--in), background 0s 1s; } /* now the camera is what matters */
+[data-lens="open"] #lens { background: transparent; transition: scale 0.8s var(--out), translate 0.8s var(--out), background 0s 1s; }
+/* Now the camera is what matters: the lens grows and the words make room */
+[data-mode="scan"] :is(#lens, #dial) { scale: var(--zoom); translate: 0 var(--drop); transition: scale 1s var(--in), translate 1s var(--in), background 0s 1s; }
+[data-mode="scan"] #words { translate: 0 calc(var(--drop) * 1.9); transition: translate 1s var(--in); }
 #lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.07); opacity: 0; }
 [data-lens="open"] #lens::after { opacity: 1; transition: opacity 0.4s 0.6s; }
 #view { display: block; width: 100%; height: 100%; clip-path: circle(0); scale: 1.3; transition: clip-path 0.4s var(--in), scale 0s 0.4s; }
 [data-lens="open"] #view { clip-path: circle(50%); scale: 1; transition: clip-path 1s var(--in), scale 1.4s var(--out); }
 
 #dial { width: calc(var(--size) * 1.5); aspect-ratio: 1; pointer-events: none; }
-/* Small 3D spices around the lens, see swarm.js */
+/* The small spices around the lens, see swarm.js */
 #spot { touch-action: pan-y; }  /* a finger can play with the spices, and still scroll up and down */
 #swarm { position: absolute; left: 50%; top: 50%; width: calc(var(--size) * 2.4); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
 #webcam { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -95,13 +100,25 @@ header a { color: var(--grey); }
 #live span::before { content: ""; display: inline-block; width: 3px; height: 0.8em; margin-right: 0.45rem; background: var(--color); }
 #live span:first-child { font-weight: 600; color: var(--black); }
 
-#panel dl { display: grid; gap: 0.9rem; max-width: 30rem; }
+#panel dl { display: grid; gap: 0.8rem; max-width: 30rem; }
+#panel dl div { display: grid; grid-template-columns: 4rem 1fr; }
 #panel dt { color: var(--grey); }
 #panel dd { max-width: 27rem; }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; }
 .main-btn { min-height: 3.1rem; padding: 0 1.6rem; border-radius: 2rem; background: var(--black); color: #fff; font-weight: 600; }
 .plain-btn { min-height: 3.1rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+
+.main-btn, .plain-btn, .choice, .toggle { transition: opacity 0.2s, scale 0.3s var(--out); }
+.main-btn:active, .toggle:active { scale: 0.97; }
+.plain-btn:active, .choice:active, .text-btn:active { opacity: 0.5; }
+@media (hover: hover) {
+  .main-btn:hover { background: #2b2d31; }
+  .plain-btn:hover, .text-btn:hover, #about a:hover, #my-spices a:hover { text-decoration-thickness: 2px; }
+}
+/* A button in a line of text. The padding makes it big enough for a finger */
+.text-btn { padding: 0.65rem 0.5rem; margin: -0.65rem -0.5rem; color: var(--black); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.lead .text-btn { margin-left: 0.6rem; }
 
 /* Answers to choose from */
 .choices { display: grid; border-bottom: 1px solid var(--line); max-width: 34rem; }
@@ -168,7 +185,7 @@ header a { color: var(--grey); }
 #dishes .ready .status { color: var(--black); }
 #dishes .how { padding: 0 0 1.6rem; max-width: 32rem; }
 #dishes .how p + p { margin-top: 0.6rem; color: var(--grey); }
-#dishes .how a { color: var(--black); }
+#dishes .how a { color: var(--black); padding-block: 0.8rem; }  /* easier to tap */
 @media (prefers-reduced-motion: no-preference) {
   #dishes { interpolate-size: allow-keywords; }
   #dishes details::details-content { height: 0; overflow: clip; transition: height 0.5s var(--out), content-visibility 0.5s allow-discrete; }
@@ -179,24 +196,29 @@ footer { padding: 3rem var(--edge) 3.5rem; font-size: 0.9375rem; color: var(--gr
 footer p { max-width: 34rem; }
 footer p + p { margin-top: 0.6rem; }
 
-/* ---------- Laptop: words left, picture right, the band stands upright ---------- */
-@media (min-width: 56rem) {
-  h1, h2 { font-size: clamp(3.2rem, 5vw, 5rem); }
+/* ---------- Laptop, or a phone on its side: words left, picture right, the band stands upright ---------- */
+@media (min-width: 56rem), (min-width: 35rem) and (max-height: 30rem) {
+  h1, h2 { font-size: clamp(2.6rem, 5vw, 5rem); }
   h1 { margin-top: -0.14em; max-width: 9em; }  /* the capitals line up with the top of the lens */
   [data-mode="idle"] h1 { max-width: 6.5em; }
   header { padding-top: 1rem; }
-  #stage { --size: min(23vw, 42svh); padding-top: 0; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  #stage { --size: min(23vw, 42svh); --zoom: 1.35; --drop: 0px; padding-top: 0; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
   #spot { grid-area: 1 / 2; height: 100svh; }
   #words { --gap: 1.1rem; grid-area: 1 / 1; padding: calc(50svh - var(--size) / 2) 0 3rem var(--edge); } /* starts level with the top of the lens */
   #band { inset: -20% calc(50% - var(--round)); background-image: linear-gradient(180deg, var(--a) var(--split), var(--b) 0); clip-path: inset(var(--end) 0 round var(--round)); }
   .lead, #live, .main-fact p { font-size: 1.1875rem; }
-  #panel dl div { display: grid; grid-template-columns: 4.5rem 1fr; }
+  #panel dl div { grid-template-columns: 4.75rem 1fr; }
   /* six columns. The right half of a dish starts level with the fourth spice */
   #my-spices { grid-template-columns: repeat(6, 1fr); column-gap: 2.5rem; }
   #dishes summary { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; padding-right: 0; align-items: baseline; }
   #dishes .how { margin-left: calc(50% + 1.25rem); }
   .facts, .rows > * { grid-template-columns: 1fr 1fr; }
   .rows > * { align-items: baseline; padding-right: 0; }
+}
+
+/* A phone on its side: the link would cross the band */
+@media (min-width: 35rem) and (max-height: 30rem) {
+  header { justify-content: flex-start; gap: 2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

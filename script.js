@@ -1,8 +1,8 @@
 // ---------- Settings you can tune ----------
 const MODEL_URL = "./model/"; // new model? replace the 3 files in this folder
 const SURE_AT = 0.8;          // from this probability on, the page gives one answer
-const HOLD_MS = 1200;         // it has to stay that sure for this long
-const DOUBT_MS = 3500;        // still not sure after this long? then ask the user
+const HOLD_MS = 3000;         // it has to stay that sure for this long
+const DOUBT_MS = 7000;        // still not sure after this long? then ask the user
 const NOTHING_AT = 0.3;       // from this probability of "niets" on, there is no spice in view
 const SMOOTHING = 0.3;        // 1 = nervous, 0.1 = calm and slow
 const LOOK_EVERY = 90;        // milliseconds between two looks of the model
@@ -13,8 +13,8 @@ const CAMERA = { facingMode: "environment", width: { ideal: 1280 }, height: { id
 const $ = id => document.getElementById(id);
 const stage = $("stage"), title = $("title"), panel = $("panel"), live = $("live");
 const webcam = $("webcam"), view = $("view"), photoInput = $("photo-input");
-const pen = view.getContext("2d");
 const dial = createDial($("dial"), $("lens")); // the ring of lines, see dial.js
+const swarm = createSwarm($("swarm"));               // the small spices around the lens, see swarm.js
 const pause = ms => new Promise(done => setTimeout(done, ms));
 
 // ---------- What the page remembers ----------
@@ -36,7 +36,7 @@ function setStage(mode, text, lens, spices = []) {
   colourBand(spices);
   Object.assign(stage.dataset, { mode, lens, band: spices.length ? "open" : "shut" });
   dial.show(mode === "wait" || mode === "scan" ? mode : "off");
-  float(mode === "idle" ? labels : spices);
+  swarm.show(mode === "idle" ? labels : spices);
   $("spice").disabled = mode !== "idle";
   live.innerHTML = "";
   setTitle(text);
@@ -89,19 +89,6 @@ async function showPhoto(label) {
   if (label === onPhoto) spot.classList.add("ready");
 }
 
-// The small 3D spices around the lens come later, when the page already works
-let swarm = null, floating = [];
-function float(spices) {
-  floating = spices;
-  if (swarm) swarm.show(spices);
-}
-function loadSwarm() {
-  import("./swarm.js?v=6").then(({ createSwarm }) => {
-    swarm = createSwarm($("swarm"));
-    swarm.show(floating);
-  }).catch(error => console.warn("No floating spices:", error)); // no 3D on this device: the rest still works
-}
-
 function setTitle(text) {
   if (title.textContent === text) return;
   title.textContent = text;
@@ -146,12 +133,19 @@ function showSpice(label, how, buttons = [["Scan another", startCamera]], mode =
   const spice = SPICES[label];
   setStage(mode, spice.name, lens, [label]);
   showAbout(label);
+  const { dish, row } = easiestDish(label);
   showPanel(`
     <p class="lead">${how}</p>
     <dl>
       <div><dt>Taste</dt><dd>${spice.taste}</dd></div>
       <div><dt>Use</dt><dd>${spice.use}</dd></div>
+      <div><dt>Cook</dt><dd><button class="text-btn" id="to-dish">${dish.name}</button></dd></div>
     </dl>`, [...buttons, ["Facts and recipes", () => $("about").scrollIntoView()]]);
+  $("to-dish").onclick = () => {
+    row.open = true;
+    row.scrollIntoView({ block: "center" });
+    row.firstChild.focus({ preventScroll: true });
+  };
 }
 
 // The model hesitates: let the user's nose decide between the best two
@@ -183,7 +177,8 @@ function showChoices(text, options) {
 function showSure(label) {
   addSpice(label);
   if (navigator.vibrate) navigator.vibrate(60);
-  showSpice(label, `${percent(label)} sure`, [["Scan another", startCamera], ["That's not it", () => showOthers(label)]]);
+  showSpice(label, `${percent(label)} sure <button class="text-btn" id="wrong">Not right?</button>`);
+  $("wrong").onclick = () => showOthers(label);
 }
 
 function percent(label) {
@@ -191,7 +186,7 @@ function percent(label) {
   return p > 99 ? "More than 99%" : Math.round(p) + "%"; // a model is never 100% sure
 }
 
-const photo = label => `spices/${label}.webp`;
+const photo = label => `spices/${label}.webp?v=7`;
 const disc = label => `<span class="disc" style="--color:${SPICES[label].color}"><img src="${photo(label)}" alt=""></span>`;
 
 // Spices from most to least likely, without "niets"
@@ -217,9 +212,11 @@ const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 
 // ---------- Model ----------
 const libraries = new Promise(done => addEventListener("DOMContentLoaded", done));
+const opening = pause(1500);  // first the page comes in smoothly, then the heavy work starts
 let loading = null;
 function loadModel() {
   loading ??= libraries.then(() => tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json")).then(async loaded => {
+    await opening;
     await loaded.predict(eye); // the first look is slow, so do it before the camera opens
     model = loaded;
     const unknown = model.getClassLabels().filter(l => l !== NOTHING && !SPICES[l]);
@@ -233,11 +230,12 @@ const eye = document.createElement("canvas");
 eye.width = eye.height = 224;
 
 // Copies the middle square of a video or photo to the lens and to the eye of the model
-function drawSquare(source, width, height) {
+function drawSquare(source, width, height, canvases = [view, eye]) {
   const side = Math.min(width, height), x = (width - side) / 2, y = (height - side) / 2;
-  pen.drawImage(source, x, y, side, side, 0, 0, view.width, view.height);
-  eye.getContext("2d").drawImage(source, x, y, side, side, 0, 0, eye.width, eye.height);
+  canvases.forEach(canvas =>
+    canvas.getContext("2d").drawImage(source, x, y, side, side, 0, 0, canvas.width, canvas.height));
 }
+const drawCamera = canvases => drawSquare(webcam, webcam.videoWidth, webcam.videoHeight, canvases);
 
 // weight 1 = only this image counts, lower = average with the previous images
 async function readScores(weight) {
@@ -262,6 +260,9 @@ async function startCamera() {
   if (!running) {
     setStage("wait", "One moment", "shut");
     showPanel(`<p class="lead">Allow the camera if your browser asks.</p>`);
+    setTimeout(() => {
+      if (id === scanId && !model) showPanel(`<p class="lead">Still loading. This only takes long the first time.</p>`);
+    }, 4000);
   }
   scrollTo({ top: 0 });
   const closed = pause(running ? 0 : 700); // let the lens close before it opens again
@@ -281,6 +282,7 @@ async function startCamera() {
     if (id === scanId) showProblem("No camera", "Allow the camera in your browser settings, or choose a photo instead.");
     return;
   }
+  if (!running) await Promise.race([new Promise(nextImage), pause(1500)]).then(() => pause(250)); // the first images are often dark
   await closed;
   if (id !== scanId) return stopCamera(); // the user left while the camera was opening
   showImage(id);
@@ -295,11 +297,12 @@ function stopCamera() {
   webcam.srcObject?.getTracks().forEach(track => track.stop());
 }
 
-// Puts the camera image in the lens, as fast as the screen can show it
+// Puts every new image of the camera in the lens
+const nextImage = todo => webcam.requestVideoFrameCallback ? webcam.requestVideoFrameCallback(todo) : requestAnimationFrame(todo);
 function showImage(id) {
   if (id !== scanId) return;
-  drawSquare(webcam, webcam.videoWidth, webcam.videoHeight);
-  requestAnimationFrame(() => showImage(id));
+  drawCamera([view]);
+  nextImage(() => showImage(id));
 }
 
 async function scan(id) {
@@ -313,9 +316,10 @@ async function scan(id) {
   setStage("scan", "Show me a spice", "open");
   showPanel(tip, [usePhoto], true);
   setTimeout(dial.kick, 200);
-  await pause(800);      // first the lens opens, then the model starts to look
+  await pause(1000);     // first the lens opens, then the model starts to look
 
   while (id === scanId) {
+    drawCamera([eye]);
     await readScores(weight);
     if (id !== scanId) return;
     weight = SMOOTHING;
@@ -463,7 +467,7 @@ function addSpice(label) {
 
 labels.forEach(label => {
   const item = document.createElement("div");
-  item.innerHTML = `<button class="toggle" data-label="${label}" aria-label="I have ${SPICES[label].name}">${disc(label)}</button>
+  item.innerHTML = `<button class="toggle" data-label="${label}" aria-label="I have ${SPICES[label].name.toLowerCase()}">${disc(label)}</button>
     <a href="#${SPICES[label].link}">${SPICES[label].title}</a>`;
   item.firstChild.onclick = () => {
     if (!mySpices.delete(label)) mySpices.add(label);
@@ -472,7 +476,8 @@ labels.forEach(label => {
   $("my-spices").append(item);
 });
 
-const list = new Intl.ListFormat("en"); // makes "cloves and star anise"
+const list = new Intl.ListFormat("en-GB"); // makes "cloves and star anise"
+const small = name => name[0].toLowerCase() + name.slice(1);
 const rows = DISHES.map(dish => {
   const row = document.createElement("details");
   const next = RECIPES.find(recipe => recipe.name === dish.next);
@@ -480,6 +485,11 @@ const rows = DISHES.map(dish => {
     <div class="how"><p>${dish.how}</p><p>Liked it? Then try <a href="${next.url}" ${newTab}>${next.name}</a> by ${next.cook}.</p></div>`;
   return { row, dish };
 });
+
+// The dish that needs the fewest other spices
+function easiestDish(label) {
+  return rows.filter(({ dish }) => dish.needs.includes(label)).sort((a, b) => a.dish.needs.length - b.dish.needs.length)[0];
+}
 
 function showDishes() {
   $("count").textContent = mySpices.size;
@@ -491,7 +501,7 @@ function showDishes() {
   const old = new Map(rows.map(({ row }) => [row, row.offsetTop]));
   rows.sort((a, b) => missing(a.dish).length - missing(b.dish).length || DISHES.indexOf(a.dish) - DISHES.indexOf(b.dish));
   rows.forEach(({ row, dish }) => {
-    const todo = missing(dish).map(label => SPICES[label].name).map(name => name[0].toLowerCase() + name.slice(1));
+    const todo = missing(dish).map(label => SPICES[label].name).map(small);
     row.classList.toggle("ready", !todo.length);
     row.querySelector(".status").textContent = todo.length ? `You still need ${list.format(todo)}` : "You have everything";
     $("dishes").append(row);
@@ -514,4 +524,6 @@ showDishes();
 stage.offsetWidth; // draws the closed band first, so it can open now
 if (spiceIn(location.hash)) showPage(spiceIn(location.hash));
 else showWelcome();
-loadModel().catch(() => { /* the page tries again when you start the camera */ }).finally(loadSwarm);
+loadModel().catch(() => { /* the page tries again when you start the camera */ })
+  .then(() => swarm.load("pieces.webp?v=7"))   // the small spices come later, when the page already works
+  .catch(error => console.warn("No floating spices:", error));
