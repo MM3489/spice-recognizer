@@ -12,9 +12,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap" />
   <!-- Changed a file? Raise the number after ?v= so browsers do not use their old copy -->
   <link rel="stylesheet" href="style.css?v=9" />
-  <!-- "defer": the page is there first, these big libraries follow. Fixed versions, so an update cannot break the page -->
-  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+  <!-- The big star anise and the small spices are the first things you see, so the browser gets them first -->
+  <link rel="preload" as="image" fetchpriority="high" href="spices/steranijs.webp?v=10" />
+  <link rel="preload" as="image" fetchpriority="high" href="pieces.webp?v=7" />
 </head>
 <body>
 
@@ -60,7 +60,7 @@
 
   <script src="spices.js?v=7"></script>
   <script src="dial.js?v=7"></script>
-  <script src="swarm.js?v=7"></script>
-  <script src="script.js?v=10"></script>
+  <script src="swarm.js?v=11"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

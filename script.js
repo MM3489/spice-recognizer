@@ -211,11 +211,24 @@ function updateScores(hold = 0) {
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 
 // ---------- Model ----------
-const libraries = new Promise(done => addEventListener("DOMContentLoaded", done));
+// The two big libraries for the model. Fixed versions, so an update cannot break the page.
+// They are not in index.html, because there they would slow down the pictures
+const LIBRARIES = [
+  "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js",
+  "https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"
+];
+const addLibrary = url => new Promise((done, failed) => {
+  const script = document.createElement("script");
+  script.async = false; // the second one needs the first one
+  script.onload = done;
+  script.onerror = () => failed(new Error("Could not load " + url));
+  script.src = url;
+  document.head.append(script);
+});
 const opening = pause(1500);  // first the page comes in smoothly, then the heavy work starts
 let loading = null;
 function loadModel() {
-  loading ??= libraries.then(() => tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json")).then(async loaded => {
+  loading ??= Promise.all(LIBRARIES.map(addLibrary)).then(() => tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json")).then(async loaded => {
     await opening;
     await loaded.predict(eye); // the first look is slow, so do it before the camera opens
     model = loaded;
@@ -524,6 +537,8 @@ showDishes();
 stage.offsetWidth; // draws the closed band first, so it can open now
 if (spiceIn(location.hash)) showPage(spiceIn(location.hash));
 else showWelcome();
-loadModel().catch(() => { /* the page tries again when you start the camera */ })
-  .then(() => swarm.load("pieces.webp?v=7"))   // the small spices come later, when the page already works
-  .catch(error => console.warn("No floating spices:", error));
+// First the small spices fly out, then the heavy model loads. The other way round you wait seconds for them
+swarm.load("pieces.webp?v=7")
+  .then(() => pause(700), error => console.warn("No floating spices:", error))
+  .then(loadModel)
+  .catch(() => { /* the page tries again when you start the camera */ });

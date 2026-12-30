@@ -259,7 +259,7 @@ function createSwarm(canvas) {
     const alpha = pen.getImageData(0, 0, small.width, small.height).data;
     for (const [row, label] of ROWS.entries()) {
       shapes.push(Array.from({ length: PER_ROW }, (_, column) => puffUp(alpha, row, column, DEEP[label])));
-      await new Promise(done => setTimeout(done, 30)); // a short break, so the page keeps moving
+      await new Promise(done => setTimeout(done)); // a short break, so the page keeps moving
     }
     image = photo;
     setUp();
